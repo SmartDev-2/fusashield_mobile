@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -20,14 +18,14 @@ class _Msg {
 // ─── Quick Chip berdasarkan kondisi lapangan ───────────────────────────────────
 List<String> _quickChips(LiveStore ls) {
   final sens = ls.status?['sensors'] as Map? ?? {};
-  final dec  = ls.status?['decision'] as Map? ?? {};
+  final dec = ls.status?['decision'] as Map? ?? {};
   final chips = <String>[];
 
   chips.add('Apa status tanaman saya sekarang?');
 
   final hum = sens['humidity'];
   if (hum is num && hum > 75) {
-    chips.add('Kelembapan ${hum.toStringAsFixed(0)}% — apakah berbahaya?');
+    chips.add('Kelembapan ${hum.toStringAsFixed(0)}%, apakah berbahaya?');
   }
 
   final tingkat = dec['tingkat_dosis']?.toString() ?? '';
@@ -60,9 +58,9 @@ class ChatPage extends StatefulWidget {
 }
 
 class _ChatPageState extends State<ChatPage> {
-  final _ctrl   = TextEditingController();
+  final _ctrl = TextEditingController();
   final _scroll = ScrollController();
-  final _msgs   = <_Msg>[];
+  final _msgs = <_Msg>[];
 
   bool _loading = false;
 
@@ -70,7 +68,8 @@ class _ChatPageState extends State<ChatPage> {
   List<Map<String, String>> get _history {
     final recent = _msgs.length > 20 ? _msgs.sublist(_msgs.length - 20) : _msgs;
     return recent
-        .map((m) => {'role': m.isUser ? 'user' : 'assistant', 'content': m.text})
+        .map(
+            (m) => {'role': m.isUser ? 'user' : 'assistant', 'content': m.text})
         .toList();
   }
 
@@ -97,20 +96,28 @@ class _ChatPageState extends State<ChatPage> {
       final res = await ApiService.instance.chat(
         message: msg,
         history: _history.length >= 2
-            ? _history.sublist(0, _history.length - 1) // kirim history sebelum pesan ini
+            ? _history.sublist(
+                0, _history.length - 1) // kirim history sebelum pesan ini
             : [],
       );
       final reply = (res['reply'] as String? ?? '').trim();
       setState(() {
-        _msgs.add(_Msg(isUser: false, text: reply.isEmpty ? '(tidak ada respons)' : reply, time: DateTime.now()));
+        _msgs.add(_Msg(
+            isUser: false,
+            text: reply.isEmpty ? '(tidak ada respons)' : reply,
+            time: DateTime.now()));
       });
     } on ApiException catch (e) {
       setState(() {
-        _msgs.add(_Msg(isUser: false, text: '⚠️ ${e.message}', time: DateTime.now()));
+        _msgs.add(_Msg(
+            isUser: false, text: 'Error: ${e.message}', time: DateTime.now()));
       });
     } catch (e) {
       setState(() {
-        _msgs.add(_Msg(isUser: false, text: '⚠️ Koneksi bermasalah. Coba lagi.', time: DateTime.now()));
+        _msgs.add(_Msg(
+            isUser: false,
+            text: 'Error: Koneksi bermasalah. Coba lagi.',
+            time: DateTime.now()));
       });
     } finally {
       setState(() => _loading = false);
@@ -163,40 +170,43 @@ class _ChatPageState extends State<ChatPage> {
               height: 42,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [AppColors.primary, AppColors.primaryDark],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                boxShadow: [BoxShadow(color: AppColors.primary.o(0.4), blurRadius: 12)],
+                color: AppColors.primary,
               ),
-              child: const Icon(Icons.smart_toy_rounded, color: Colors.white, size: 22),
+              child: const Icon(Icons.smart_toy_rounded,
+                  color: Colors.white, size: 22),
             ),
             const SizedBox(width: 12),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('FusaBot',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink)),
                 Text('Asisten Agronomi Presisi · Realtime',
-                    style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                    style:
+                        const TextStyle(fontSize: 11, color: AppColors.muted)),
               ],
             ),
             const Spacer(),
             if (_msgs.isNotEmpty)
-              GestureDetector(
-                onTap: () {
+              TextButton(
+                onPressed: () {
                   HapticFeedback.mediumImpact();
                   setState(() => _msgs.clear());
                 },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.darkSurface,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.o(0.10)),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primaryDark,
+                  minimumSize: const Size(64, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Text('Reset', style: TextStyle(fontSize: 11, color: AppColors.muted)),
+                ),
+                child: const Text(
+                  'Reset',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
                 ),
               ),
           ],
@@ -207,12 +217,12 @@ class _ChatPageState extends State<ChatPage> {
 
   // ── Halaman sambutan saat belum ada chat ─────────────────────────────────────
   Widget _buildWelcome() {
-    final ls   = LiveStore.instance;
+    final ls = LiveStore.instance;
     final sens = ls.status?['sensors'] as Map? ?? {};
-    final dec  = ls.status?['decision'] as Map? ?? {};
+    final dec = ls.status?['decision'] as Map? ?? {};
 
     final suhu = sens['temperature'];
-    final hum  = sens['humidity'];
+    final hum = sens['humidity'];
     final tingkat = dec['tingkat_dosis']?.toString();
 
     return SingleChildScrollView(
@@ -228,21 +238,28 @@ class _ChatPageState extends State<ChatPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
-                    Icon(Icons.sensors_rounded, color: AppColors.primary, size: 16),
+                    Icon(Icons.sensors_rounded,
+                        color: AppColors.primary, size: 16),
                     const SizedBox(width: 6),
                     const Text('Konteks Realtime FusaBot',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary)),
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary)),
                   ]),
                   const SizedBox(height: 10),
-                  _SensorRow(icon: Icons.thermostat_rounded,
+                  _SensorRow(
+                      icon: Icons.thermostat_rounded,
                       label: 'Suhu',
                       value: suhu != null ? '${LiveStore.fmt(suhu)}°C' : '–'),
-                  _SensorRow(icon: Icons.water_drop_outlined,
+                  _SensorRow(
+                      icon: Icons.water_drop_outlined,
                       label: 'Kelembapan',
                       value: hum != null ? '${LiveStore.fmt(hum)}%' : '–',
                       danger: hum is num && hum > 75),
                   if (tingkat != null && tingkat.isNotEmpty)
-                    _SensorRow(icon: Icons.science_outlined,
+                    _SensorRow(
+                        icon: Icons.science_outlined,
                         label: 'Fuzzy',
                         value: tingkat),
                 ],
@@ -250,9 +267,13 @@ class _ChatPageState extends State<ChatPage> {
             ),
           const SizedBox(height: 24),
           Text(
-            'Tanya apa saja tentang\ntanaman cabaimu 🌶️',
+            'Tanya apa saja tentang\ntanaman cabaimu',
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink, height: 1.3),
+            style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+                height: 1.3),
           ),
           const SizedBox(height: 8),
           const Text(
@@ -281,13 +302,16 @@ class _ChatPageState extends State<ChatPage> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: AppColors.primary.o(0.12),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: AppColors.primary.o(0.30)),
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.line),
             ),
             child: Text(
               chips[i],
-              style: const TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600),
+              style: const TextStyle(
+                  fontSize: 12,
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -313,13 +337,23 @@ class _ChatPageState extends State<ChatPage> {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-        child: GlassCard(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          radius: 36,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 92),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 6, 6, 6),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.line),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF183229).o(0.10),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: Row(
             children: [
-              const SizedBox(width: 10),
               Expanded(
                 child: TextField(
                   controller: _ctrl,
@@ -330,41 +364,37 @@ class _ChatPageState extends State<ChatPage> {
                   onSubmitted: _loading ? null : _send,
                   decoration: const InputDecoration(
                     border: InputBorder.none,
+                    labelText: 'Pesan untuk FusaBot',
+                    floatingLabelBehavior: FloatingLabelBehavior.never,
                     hintText: 'Tanya tentang tanaman cabaimu…',
                     hintStyle: TextStyle(color: AppColors.muted, fontSize: 14),
                     isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                    contentPadding:
+                        EdgeInsets.symmetric(vertical: 8, horizontal: 4),
                   ),
                 ),
               ),
               const SizedBox(width: 6),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                child: GestureDetector(
-                  onTap: _loading ? null : () => _send(_ctrl.text),
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: _loading
-                          ? null
-                          : const LinearGradient(
-                              colors: [AppColors.primaryLight, AppColors.primary],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                      color: _loading ? AppColors.muted.withAlpha(60) : null,
+              Semantics(
+                button: true,
+                label: 'Kirim pesan',
+                child: IconButton(
+                  onPressed: _loading ? null : () => _send(_ctrl.text),
+                  icon: _loading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.send_rounded),
+                  color: Colors.white,
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    disabledBackgroundColor: AppColors.muted.o(0.25),
+                    minimumSize: const Size(44, 44),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: _loading
-                        ? const Padding(
-                            padding: EdgeInsets.all(12),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.primary,
-                            ),
-                          )
-                        : const Icon(Icons.send_rounded, color: Colors.white, size: 20),
                   ),
                 ),
               ),
@@ -388,7 +418,8 @@ class _ChatBubble extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        mainAxisAlignment:
+            isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
         children: [
           if (!isUser) ...[
             Container(
@@ -397,11 +428,10 @@ class _ChatBubble extends StatelessWidget {
               margin: const EdgeInsets.only(right: 8, bottom: 2),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                    colors: [AppColors.primary, AppColors.primaryDark]),
-                boxShadow: [BoxShadow(color: AppColors.primary.o(0.3), blurRadius: 8)],
+                color: AppColors.primary,
               ),
-              child: const Icon(Icons.smart_toy_rounded, size: 16, color: Colors.white),
+              child: const Icon(Icons.smart_toy_rounded,
+                  size: 16, color: Colors.white),
             ),
           ],
           Flexible(
@@ -411,19 +441,13 @@ class _ChatBubble extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
-                gradient: isUser
-                    ? const LinearGradient(
-                        colors: [AppColors.primaryLight, AppColors.primary],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      )
-                    : null,
-                color: isUser ? null : const Color(0xFF1A2E22),
+                color: isUser ? AppColors.primary : AppColors.surface,
+                border: isUser ? null : Border.all(color: AppColors.line),
                 borderRadius: BorderRadius.only(
-                  topLeft:     const Radius.circular(18),
-                  topRight:    const Radius.circular(18),
-                  bottomLeft:  Radius.circular(isUser ? 18 : 4),
-                  bottomRight: Radius.circular(isUser ? 4  : 18),
+                  topLeft: const Radius.circular(18),
+                  topRight: const Radius.circular(18),
+                  bottomLeft: Radius.circular(isUser ? 18 : 4),
+                  bottomRight: Radius.circular(isUser ? 4 : 18),
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -432,7 +456,6 @@ class _ChatBubble extends StatelessWidget {
                     offset: const Offset(0, 4),
                   ),
                 ],
-                border: isUser ? null : Border.all(color: Colors.white.o(0.08)),
               ),
               child: Text(
                 msg.text,
@@ -452,29 +475,8 @@ class _ChatBubble extends StatelessWidget {
 }
 
 // ─── Animasi mengetik (tiga titik berdenyut) ─────────────────────────────────
-class _TypingBubble extends StatefulWidget {
+class _TypingBubble extends StatelessWidget {
   const _TypingBubble();
-
-  @override
-  State<_TypingBubble> createState() => _TypingBubbleState();
-}
-
-class _TypingBubbleState extends State<_TypingBubble>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ac;
-
-  @override
-  void initState() {
-    super.initState();
-    _ac = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))
-      ..repeat();
-  }
-
-  @override
-  void dispose() {
-    _ac.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -483,48 +485,46 @@ class _TypingBubbleState extends State<_TypingBubble>
       child: Row(
         children: [
           Container(
-            width: 32, height: 32,
+            width: 32,
+            height: 32,
             margin: const EdgeInsets.only(right: 8, bottom: 2),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primaryDark]),
+              color: AppColors.primary,
             ),
-            child: const Icon(Icons.smart_toy_rounded, size: 16, color: Colors.white),
+            child: const Icon(Icons.smart_toy_rounded,
+                size: 16, color: Colors.white),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFF1A2E22),
+              color: AppColors.surface,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(18),
                 topRight: Radius.circular(18),
                 bottomLeft: Radius.circular(4),
                 bottomRight: Radius.circular(18),
               ),
-              border: Border.all(color: Colors.white.o(0.08)),
+              border: Border.all(color: AppColors.line),
             ),
-            child: AnimatedBuilder(
-              animation: _ac,
-              builder: (_, __) {
-                return Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: List.generate(3, (i) {
-                    final delay = i / 3;
-                    final t     = (_ac.value - delay).clamp(0.0, 1.0);
-                    final alpha = (0.3 + 0.7 * (1 - (t - 0.5).abs() * 2).clamp(0.0, 1.0));
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: Container(
-                        width: 7, height: 7,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.primary.o(alpha),
-                        ),
-                      ),
-                    );
-                  }),
-                );
-              },
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                SizedBox(width: 8),
+                Text(
+                  'FusaBot sedang menjawab',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.muted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -556,11 +556,17 @@ class _SensorRow extends StatelessWidget {
         children: [
           Icon(icon, size: 13, color: color),
           const SizedBox(width: 6),
-          Text('$label: ', style: TextStyle(fontSize: 12, color: AppColors.muted)),
-          Text(value, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: danger ? color : AppColors.ink)),
+          Text('$label: ',
+              style: TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(value,
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: danger ? color : AppColors.ink)),
           if (danger) ...[
             const SizedBox(width: 4),
-            Text('⚠️', style: const TextStyle(fontSize: 11)),
+            Icon(Icons.warning_amber_rounded,
+                size: 14, color: AppColors.primaryDark),
           ],
         ],
       ),

@@ -20,11 +20,16 @@ class FusaShieldApp extends StatelessWidget {
       title: 'FusaShield',
       theme: ThemeData(
         useMaterial3: true,
+        scaffoldBackgroundColor: AppColors.canvas,
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.primary,
           primary: AppColors.primary,
+          surface: AppColors.surface,
         ),
-        fontFamily: 'Roboto',
+        textTheme: ThemeData.light().textTheme.apply(
+              bodyColor: AppColors.ink,
+              displayColor: AppColors.ink,
+            ),
       ),
       home: const MainScreen(),
     );

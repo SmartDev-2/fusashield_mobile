@@ -1,11 +1,9 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 import 'pressable_scale.dart';
 
-/// Kartu "Liquid Glass" Dark Mode: blur + gradient gelap obsidian transparan + border specular tipis.
+/// Permukaan putih datar. Bayangan hanya menandai elevasi kartu utama.
 class GlassCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -26,45 +24,20 @@ class GlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final card = DecoratedBox(
       decoration: BoxDecoration(
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.o(elevated ? 0.50 : 0.32),
-            blurRadius: elevated ? 36 : 24,
-            offset: Offset(0, elevated ? 16 : 10),
-          ),
-          BoxShadow(
-            color: AppColors.primary.o(elevated ? 0.14 : 0.06),
-            blurRadius: elevated ? 28 : 16,
-            offset: Offset(0, elevated ? 4 : 2),
-          ),
-        ],
+        border: Border.all(color: AppColors.line, width: 1),
+        boxShadow: elevated
+            ? [
+                BoxShadow(
+                  color: const Color(0xFF183229).o(0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : null,
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  const Color(0xFF1E3328).o(0.72),
-                  const Color(0xFF0F1A15).o(0.56),
-                ],
-              ),
-              border: Border.all(
-                color: Colors.white.o(0.14),
-                width: 1.0,
-              ),
-            ),
-            child: child,
-          ),
-        ),
-      ),
+      child: Padding(padding: padding, child: child),
     );
 
     if (onTap == null) return card;

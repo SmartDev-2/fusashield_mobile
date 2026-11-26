@@ -21,9 +21,9 @@ class GlassSegmented extends StatelessWidget {
       height: 48,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.black.o(0.35),
+        color: const Color(0xFFE8EEE9),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.o(0.10), width: 1),
+        border: Border.all(color: AppColors.line, width: 1),
       ),
       child: LayoutBuilder(
         builder: (context, c) {
@@ -40,22 +40,13 @@ class GlassSegmented extends StatelessWidget {
                 width: w,
                 child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF243B30),
+                    color: AppColors.primary,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppColors.primary.o(0.40),
-                      width: 1,
-                    ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.o(0.45),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                      BoxShadow(
-                        color: AppColors.primary.o(0.15),
+                        color: const Color(0xFF183229).o(0.12),
                         blurRadius: 8,
-                        offset: const Offset(0, 1),
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
@@ -77,9 +68,7 @@ class GlassSegmented extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: i == index
-                                  ? AppColors.ink
-                                  : AppColors.muted,
+                              color: i == index ? Colors.white : AppColors.ink,
                             ),
                             child: Text(labels[i]),
                           ),

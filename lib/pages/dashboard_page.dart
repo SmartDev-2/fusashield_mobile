@@ -78,7 +78,8 @@ class DashboardPage extends StatelessWidget {
             const SizedBox(height: 20),
 
             // Device Hero Banner
-            _DeviceHero(online: s.online, device: s.device, info: s.updatedLabel),
+            _DeviceHero(
+                online: s.online, device: s.device, info: s.updatedLabel),
             const SizedBox(height: 16),
 
             // Warning Alasan Blokir jika ada
@@ -129,7 +130,8 @@ class DashboardPage extends StatelessWidget {
                         ),
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 6),
                         decoration: BoxDecoration(
                           color: tColor.o(0.18),
                           borderRadius: BorderRadius.circular(16),
@@ -170,22 +172,27 @@ class DashboardPage extends StatelessWidget {
                           color: AppColors.primary,
                         ),
                       ),
-                      Container(width: 1, height: 42, color: Colors.white.o(0.08)),
+                      Container(
+                          width: 1, height: 42, color: Colors.white.o(0.08)),
                       Expanded(
                         child: _MetricItem(
                           label: 'Dosis Aktual Pompa',
                           value: '${LiveStore.fmt(s.dosisAktual)} ml',
                           icon: Icons.water_drop_rounded,
-                          color: (s.dosisAktual ?? 0) > 0 ? const Color(0xFF34D399) : Colors.grey,
+                          color: (s.dosisAktual ?? 0) > 0
+                              ? const Color(0xFF34D399)
+                              : Colors.grey,
                         ),
                       ),
                     ],
                   ),
-                  if (s.sisaCooldownDetik != null && s.sisaCooldownDetik! > 0) ...[
+                  if (s.sisaCooldownDetik != null &&
+                      s.sisaCooldownDetik! > 0) ...[
                     const SizedBox(height: 12),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
                         color: Colors.blueGrey.o(0.18),
                         borderRadius: BorderRadius.circular(14),
@@ -193,7 +200,8 @@ class DashboardPage extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.timer_outlined, size: 18, color: Color(0xFF93C5FD)),
+                          const Icon(Icons.timer_outlined,
+                              size: 18, color: Color(0xFF93C5FD)),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -213,7 +221,8 @@ class DashboardPage extends StatelessWidget {
                     const SizedBox(height: 14),
                     Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
                         color: AppColors.primary.o(0.12),
                         borderRadius: BorderRadius.circular(14),
@@ -221,7 +230,8 @@ class DashboardPage extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_month_rounded, size: 18, color: AppColors.primary),
+                          const Icon(Icons.calendar_month_rounded,
+                              size: 18, color: AppColors.primary),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -267,13 +277,16 @@ class DashboardPage extends StatelessWidget {
                               placeholder: (context, url) => const Center(
                                 child: CircularProgressIndicator(),
                               ),
-                              errorWidget: (context, url, error) => const Center(
+                              errorWidget: (context, url, error) =>
+                                  const Center(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(Icons.broken_image_rounded, size: 40, color: Colors.grey),
+                                    Icon(Icons.broken_image_rounded,
+                                        size: 40, color: Colors.grey),
                                     SizedBox(height: 8),
-                                    Text('Gagal memuat foto', style: AppText.caption),
+                                    Text('Gagal memuat foto',
+                                        style: AppText.caption),
                                   ],
                                 ),
                               ),
@@ -282,9 +295,11 @@ class DashboardPage extends StatelessWidget {
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(Icons.photo_library_outlined, size: 48, color: AppColors.muted),
+                                  Icon(Icons.photo_library_outlined,
+                                      size: 48, color: AppColors.muted),
                                   SizedBox(height: 8),
-                                  Text('Belum ada foto daun', style: AppText.caption),
+                                  Text('Belum ada foto daun',
+                                      style: AppText.caption),
                                 ],
                               ),
                             ),
@@ -313,13 +328,16 @@ class DashboardPage extends StatelessWidget {
                         ],
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
                           color: AppColors.primary.o(0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          s.fotoUmurJam != null ? '${LiveStore.fmt(s.fotoUmurJam)} jam lalu' : '–',
+                          s.fotoUmurJam != null
+                              ? '${LiveStore.fmt(s.fotoUmurJam)} jam lalu'
+                              : '–',
                           style: const TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w700,
@@ -393,10 +411,10 @@ class DashboardPage extends StatelessWidget {
   Future<void> _showQuickScanPicker(BuildContext context) async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: const Color(0xFF13221B),
+      backgroundColor: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        side: BorderSide(color: Colors.white.o(0.12)),
+        side: const BorderSide(color: AppColors.line),
       ),
       builder: (ctx) => SafeArea(
         child: Padding(
@@ -423,15 +441,23 @@ class DashboardPage extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               ListTile(
-                leading: const Icon(Icons.photo_camera_rounded, color: AppColors.primary),
-                title: const Text('Ambil Foto Kamera', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
-                subtitle: const Text('Scan langsung dari tanaman', style: TextStyle(color: AppColors.muted)),
+                leading: const Icon(Icons.photo_camera_rounded,
+                    color: AppColors.primary),
+                title: const Text('Ambil Foto Kamera',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700, color: AppColors.ink)),
+                subtitle: const Text('Scan langsung dari tanaman',
+                    style: TextStyle(color: AppColors.muted)),
                 onTap: () => Navigator.pop(ctx, ImageSource.camera),
               ),
               ListTile(
-                leading: const Icon(Icons.photo_library_rounded, color: AppColors.primary),
-                title: const Text('Pilih dari Galeri', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink)),
-                subtitle: const Text('Unggah berkas foto daun tersimpan', style: TextStyle(color: AppColors.muted)),
+                leading: const Icon(Icons.photo_library_rounded,
+                    color: AppColors.primary),
+                title: const Text('Pilih dari Galeri',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w700, color: AppColors.ink)),
+                subtitle: const Text('Unggah berkas foto daun tersimpan',
+                    style: TextStyle(color: AppColors.muted)),
                 onTap: () => Navigator.pop(ctx, ImageSource.gallery),
               ),
             ],
@@ -574,115 +600,78 @@ class _DeviceHero extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(32),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1B4E38), Color(0xFF0F2E22)],
-        ),
-        border: Border.all(color: AppColors.primary.o(0.35), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.o(0.45),
-            blurRadius: 32,
-            offset: const Offset(0, 16),
-          ),
-          BoxShadow(
-            color: AppColors.primary.o(0.18),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: const Color(0xFFEAF5EF),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: AppColors.primary.o(0.22)),
       ),
-      child: Stack(
-        children: [
-          Positioned(
-            top: -50,
-            right: -40,
-            child: _circle(170, Colors.white.o(0.10)),
-          ),
-          Positioned(
-            bottom: -60,
-            left: -30,
-            child: _circle(150, Colors.white.o(0.07)),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: Colors.white.o(0.18),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: Colors.white.o(0.3)),
-                      ),
-                      child: const Icon(
-                        Icons.sensors_rounded,
-                        color: Colors.white,
-                        size: 28,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            device.toUpperCase(),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 19,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          const Text(
-                            'Node IoT Smart Cabai',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    StatusPill(label: online ? 'ONLINE' : 'OFFLINE'),
-                  ],
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Icon(
+                    Icons.sensors_rounded,
+                    color: Colors.white,
+                    size: 28,
+                  ),
                 ),
-                const SizedBox(height: 20),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _HeroChip(
-                      icon: Icons.sensors_rounded,
-                      label: online ? 'Sensor Aktif' : 'Tidak Ada Data',
-                    ),
-                    _HeroChip(
-                      icon: Icons.sync_rounded,
-                      label: info,
-                    ),
-                  ],
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        device.toUpperCase(),
+                        style: const TextStyle(
+                          color: AppColors.ink,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 19,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      const Text(
+                        'Node IoT Smart Cabai',
+                        style: TextStyle(
+                          color: AppColors.muted,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                StatusPill(label: online ? 'ONLINE' : 'OFFLINE'),
+              ],
+            ),
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _HeroChip(
+                  icon: Icons.sensors_rounded,
+                  label: online ? 'Sensor Aktif' : 'Tidak Ada Data',
+                ),
+                _HeroChip(
+                  icon: Icons.sync_rounded,
+                  label: info,
                 ),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
-
-  Widget _circle(double size, Color color) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-      );
 }
 
 class _HeroChip extends StatelessWidget {
@@ -696,19 +685,19 @@ class _HeroChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.o(0.16),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.o(0.22)),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.line),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: Colors.white, size: 14),
+          Icon(icon, color: AppColors.primary, size: 14),
           const SizedBox(width: 6),
           Text(
             label,
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.ink,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),

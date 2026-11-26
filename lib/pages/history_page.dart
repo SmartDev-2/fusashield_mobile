@@ -23,7 +23,11 @@ class _HistoryPageState extends State<HistoryPage> {
   static const _titles = ['Kelembapan Tanah', 'Suhu', 'Gejala Daun (CNN)'];
   static const _units = ['%', '°C', '%'];
   static const _keys = ['soil_moisture', 'temperature', 'cnn_symptom_score'];
-  static const _colors = <Color>[AppColors.accent, Colors.orange, Colors.redAccent];
+  static const _colors = <Color>[
+    AppColors.accent,
+    Colors.orange,
+    Colors.redAccent
+  ];
 
   void _showDetail(BuildContext context, Map<String, dynamic> item) {
     final tColor = dosisColor(item['tingkat_dosis']?.toString());
@@ -31,146 +35,237 @@ class _HistoryPageState extends State<HistoryPage> {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: const Color(0xFF13221B),
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-          border: Border.all(color: Colors.white.o(0.12)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.o(0.45),
-              blurRadius: 30,
-              offset: const Offset(0, -6),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 48,
-                height: 5,
-                decoration: BoxDecoration(
-                  color: Colors.white.o(0.20),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
-                    item['cnn_label']?.toString() ?? 'Deteksi',
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      builder: (ctx) => DraggableScrollableSheet(
+        initialChildSize: 0.82,
+        minChildSize: 0.55,
+        maxChildSize: 0.94,
+        expand: false,
+        builder: (context, scrollController) => Container(
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+            border: Border.all(color: AppColors.line),
+          ),
+          child: ListView(
+            controller: scrollController,
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+            children: [
+              Center(
+                child: Container(
+                  width: 44,
+                  height: 5,
                   decoration: BoxDecoration(
-                    color: tColor.o(0.18),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: tColor, width: 1.2),
-                  ),
-                  child: Text(
-                    (item['tingkat_dosis'] ?? 'AMAN').toString(),
-                    style: TextStyle(
-                      color: tColor,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              item['last_updated']?.toString() ?? '-',
-              style: AppText.caption,
-            ),
-            const SizedBox(height: 16),
-            if (item['photo_url'] != null && (item['photo_url'] as String).isNotEmpty) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: SizedBox(
-                  height: 180,
-                  width: double.infinity,
-                  child: CachedNetworkImage(
-                    imageUrl: item['photo_url'],
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => const Center(child: CircularProgressIndicator()),
-                    errorWidget: (context, url, error) => const Center(
-                      child: Icon(Icons.broken_image_rounded, color: Colors.grey),
-                    ),
+                    color: AppColors.muted.o(0.28),
+                    borderRadius: BorderRadius.circular(999),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-            ],
-            Text(
-              item['status_mitigasi']?.toString() ?? '-',
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                color: AppColors.ink,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Detail Keputusan',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          item['cnn_label']?.toString() ?? 'Deteksi',
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.ink,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          item['last_updated']?.toString() ?? '-',
+                          style: AppText.caption,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: tColor.o(0.12),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: tColor.o(0.55)),
+                    ),
+                    child: Text(
+                      (item['tingkat_dosis'] ?? 'AMAN').toString(),
+                      style: TextStyle(
+                        color: tColor,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: _infoBlock(
-                    'Keyakinan CNN',
-                    '${LiveStore.fmt(item['cnn_confidence'])}%',
+              const SizedBox(height: 18),
+              if (item['photo_url'] != null &&
+                  (item['photo_url'] as String).isNotEmpty)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: SizedBox(
+                    height: 180,
+                    width: double.infinity,
+                    child: CachedNetworkImage(
+                      imageUrl: item['photo_url'],
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) =>
+                          const Center(child: CircularProgressIndicator()),
+                      errorWidget: (context, url, error) => const Center(
+                        child: Icon(Icons.broken_image_rounded,
+                            color: Colors.grey),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Container(
+                  height: 140,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF6F8F6),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: const Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.image_not_supported_outlined,
+                          color: AppColors.muted, size: 34),
+                      SizedBox(height: 8),
+                      Text(
+                        'Foto keputusan tidak tersedia',
+                        style: TextStyle(
+                            color: AppColors.muted,
+                            fontWeight: FontWeight.w600),
+                      ),
+                    ],
                   ),
                 ),
-                Expanded(
-                  child: _infoBlock(
-                    'Skor Gejala',
-                    '${LiveStore.fmt(item['cnn_symptom_score'])}%',
-                  ),
+              const SizedBox(height: 18),
+              _resultCard(
+                title: 'HASIL KLASIFIKASI CNN',
+                icon: Icons.document_scanner_rounded,
+                accent: AppColors.primary,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item['cnn_label']?.toString() ?? 'Tidak ada deteksi',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _infoBlock(
+                            'Keyakinan CNN',
+                            '${LiveStore.fmt(item['cnn_confidence'])}%',
+                          ),
+                        ),
+                        Expanded(
+                          child: _infoBlock(
+                            'Skor Gejala',
+                            '${LiveStore.fmt(item['cnn_symptom_score'])}%',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: _infoBlock(
-                    'Dosis Pompa',
-                    '${LiveStore.fmt(item['dosis_ml'])} ml',
-                  ),
+              ),
+              const SizedBox(height: 14),
+              _resultCard(
+                title: 'REKOMENDASI FUZZY',
+                icon: Icons.eco_rounded,
+                accent: tColor,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item['status_mitigasi']?.toString() ??
+                          'Belum ada keputusan mitigasi',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.ink,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _infoBlock(
+                            'Dosis Rekomendasi',
+                            '${LiveStore.fmt(item['dosis_rekomendasi_ml'])} ml',
+                          ),
+                        ),
+                        Expanded(
+                          child: _infoBlock(
+                            'Dosis Pompa',
+                            '${LiveStore.fmt(item['dosis_ml'])} ml',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _infoBlock(
-                    'Suhu',
-                    '${LiveStore.fmt(item['temperature'])}°C',
-                  ),
+              ),
+              const SizedBox(height: 14),
+              _resultCard(
+                title: 'KONDISI SAAT PENGAMBILAN',
+                icon: Icons.sensors_rounded,
+                accent: AppColors.primary,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _metricChip(
+                      Icons.thermostat_rounded,
+                      'Suhu',
+                      '${LiveStore.fmt(item['temperature'])}°C',
+                    ),
+                    _metricChip(
+                      Icons.water_drop_outlined,
+                      'Udara',
+                      '${LiveStore.fmt(item['humidity'])}%',
+                    ),
+                    _metricChip(
+                      Icons.grass_rounded,
+                      'Tanah',
+                      '${LiveStore.fmt(item['soil_moisture'])}%',
+                    ),
+                    _metricChip(
+                      Icons.timer_outlined,
+                      'Cooldown',
+                      '${LiveStore.fmt(item['sisa_cooldown_detik'])} dtk',
+                    ),
+                  ],
                 ),
-                Expanded(
-                  child: _infoBlock(
-                    'Udara',
-                    '${LiveStore.fmt(item['humidity'])}%',
-                  ),
-                ),
-                Expanded(
-                  child: _infoBlock(
-                    'Tanah',
-                    '${LiveStore.fmt(item['soil_moisture'])}%',
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -178,25 +273,114 @@ class _HistoryPageState extends State<HistoryPage> {
 
   Widget _infoBlock(String label, String value) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4),
-      padding: const EdgeInsets.all(10),
+      margin: const EdgeInsets.symmetric(horizontal: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white.o(0.06),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.o(0.08)),
+        color: AppColors.canvas,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
-          const SizedBox(height: 3),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppColors.muted,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 5),
           Text(
             value,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: 16,
               fontWeight: FontWeight.w800,
               color: AppColors.ink,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _resultCard({
+    required String title,
+    required IconData icon,
+    required Color accent,
+    required Widget child,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 18, color: accent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.muted,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _metricChip(IconData icon, String label, String value) {
+    return Container(
+      constraints: const BoxConstraints(minWidth: 92),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.canvas,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: AppColors.primary),
+          const SizedBox(width: 6),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 10,
+                  color: AppColors.muted,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.ink,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -210,7 +394,9 @@ class _HistoryPageState extends State<HistoryPage> {
       builder: (context, _) {
         final s = LiveStore.instance;
         final data = s.series(_keys[_metric]);
-        final latest = data.isEmpty ? '–' : '${LiveStore.fmt(data.last)}${_units[_metric]}';
+        final latest = data.isEmpty
+            ? '–'
+            : '${LiveStore.fmt(data.last)}${_units[_metric]}';
 
         return PageScaffold(
           children: [
@@ -238,7 +424,7 @@ class _HistoryPageState extends State<HistoryPage> {
                     style: const TextStyle(
                       fontSize: 38,
                       fontWeight: FontWeight.w800,
-                      letterSpacing: -1,
+                      letterSpacing: -1.2,
                       color: AppColors.ink,
                     ),
                   ),
@@ -248,7 +434,8 @@ class _HistoryPageState extends State<HistoryPage> {
                     width: double.infinity,
                     child: data.length < 2
                         ? const Center(
-                            child: Text('Belum cukup data untuk grafik.', style: AppText.caption),
+                            child: Text('Belum cukup data untuk grafik.',
+                                style: AppText.caption),
                           )
                         : AnimatedSwitcher(
                             duration: const Duration(milliseconds: 350),
@@ -281,15 +468,19 @@ class _HistoryPageState extends State<HistoryPage> {
                 child: Center(
                   child: Column(
                     children: [
-                      Icon(Icons.history_rounded, size: 42, color: AppColors.muted.o(0.5)),
+                      Icon(Icons.history_rounded,
+                          size: 42, color: AppColors.muted.o(0.5)),
                       const SizedBox(height: 10),
                       const Text(
                         'Belum ada data riwayat',
-                        style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.ink),
+                        style: TextStyle(
+                            fontWeight: FontWeight.w700, color: AppColors.ink),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        s.online ? 'Data riwayat akan muncul otomatis.' : (s.error ?? 'Menghubungkan ke server…'),
+                        s.online
+                            ? 'Data riwayat akan muncul otomatis.'
+                            : (s.error ?? 'Menghubungkan ke server…'),
                         textAlign: TextAlign.center,
                         style: AppText.caption,
                       ),
@@ -302,7 +493,8 @@ class _HistoryPageState extends State<HistoryPage> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: s.history.length,
-                separatorBuilder: (context, index) => const SizedBox(height: 12),
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final h = s.history[index];
                   final tColor = dosisColor(h['tingkat_dosis']?.toString());
@@ -327,13 +519,15 @@ class _HistoryPageState extends State<HistoryPage> {
                                 width: 58,
                                 height: 58,
                                 color: AppColors.primary.o(0.1),
-                                child: const Icon(Icons.image, size: 20, color: Colors.grey),
+                                child: const Icon(Icons.image,
+                                    size: 20, color: Colors.grey),
                               ),
                               errorWidget: (context, url, error) => Container(
                                 width: 58,
                                 height: 58,
                                 color: AppColors.primary.o(0.1),
-                                child: const Icon(Icons.broken_image, size: 20, color: Colors.grey),
+                                child: const Icon(Icons.broken_image,
+                                    size: 20, color: Colors.grey),
                               ),
                             ),
                           )
@@ -360,7 +554,8 @@ class _HistoryPageState extends State<HistoryPage> {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      h['cnn_label']?.toString() ?? 'Pemeriksaan Daun',
+                                      h['cnn_label']?.toString() ??
+                                          'Pemeriksaan Daun',
                                       style: const TextStyle(
                                         fontSize: 15,
                                         fontWeight: FontWeight.w700,
@@ -371,7 +566,8 @@ class _HistoryPageState extends State<HistoryPage> {
                                     ),
                                   ),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
                                       color: tColor.o(0.16),
                                       borderRadius: BorderRadius.circular(8),

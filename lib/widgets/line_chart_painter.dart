@@ -18,7 +18,7 @@ class LineChartPainter extends CustomPainter {
     const pad = 8.0;
 
     final grid = Paint()
-      ..color = Colors.white.o(0.08)
+      ..color = AppColors.line
       ..strokeWidth = 1;
     for (var i = 0; i < 4; i++) {
       final y = size.height * i / 3;

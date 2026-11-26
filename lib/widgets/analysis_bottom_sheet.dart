@@ -272,14 +272,14 @@ class _AnalysisBottomSheetState extends State<AnalysisBottomSheet> {
     return Container(
       constraints: BoxConstraints(maxHeight: maxHeight),
       decoration: BoxDecoration(
-        color: const Color(0xFF13221B),
+        color: AppColors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-        border: Border.all(color: Colors.white.o(0.12)),
+        border: Border.all(color: AppColors.line),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.o(0.45),
-            blurRadius: 36,
-            offset: const Offset(0, -10),
+            color: const Color(0xFF183229).o(0.14),
+            blurRadius: 24,
+            offset: const Offset(0, -6),
           ),
         ],
       ),

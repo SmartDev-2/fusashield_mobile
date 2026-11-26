@@ -3,15 +3,18 @@ import 'package:flutter/material.dart';
 class AppColors {
   AppColors._();
 
-  // Dark Mode Palette
-  static const primary = Color(0xFF2EC486);
-  static const primaryLight = Color(0xFF4EE3A2);
-  static const primaryDark = Color(0xFF145C42);
-  static const accent = Color(0xFF38E1A1);
-  static const ink = Color(0xFFF1F7F4);
-  static const muted = Color(0xFF8DA69A);
-  static const darkBg = Color(0xFF080F0C);
-  static const darkSurface = Color(0xFF13221B);
+  // Light, nature-led palette. Green is reserved for real status and actions.
+  static const primary = Color(0xFF1F7A4D);
+  static const primaryLight = Color(0xFF74C69D);
+  static const primaryDark = Color(0xFF17633F);
+  static const accent = Color(0xFF2EC486);
+  static const ink = Color(0xFF183229);
+  static const muted = Color(0xFF5F7168);
+  static const canvas = Color(0xFFF6F8F6);
+  static const surface = Color(0xFFFFFFFF);
+  static const line = Color(0xFFE2EAE5);
+  static const darkBg = canvas;
+  static const darkSurface = surface;
 }
 
 Color dosisColor(String? tingkat) {

@@ -13,8 +13,8 @@ class PageScaffold extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 140),
+        physics: const ClampingScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 120),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
