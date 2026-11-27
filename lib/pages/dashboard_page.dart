@@ -79,8 +79,20 @@ class DashboardPage extends StatelessWidget {
 
             // Device Hero Banner
             _DeviceHero(
-                online: s.online, device: s.device, info: s.updatedLabel),
+                online: s.online, iotActive: s.iotActive, device: s.device, info: s.updatedLabel),
             const SizedBox(height: 16),
+
+            // Banner IoT Tidak Aktif
+            if (s.online && !s.iotActive) ...[
+              _WarningCard(
+                icon: Icons.sensors_off_rounded,
+                color: Colors.orange,
+                title: 'IoT Tidak Aktif',
+                message:
+                    'Perangkat ESP32 tidak mengirim data dalam 10 menit terakhir. Data sensor disembunyikan agar tidak menyesatkan. Nyalakan perangkat untuk memperbarui.',
+              ),
+              const SizedBox(height: 14),
+            ],
 
             // Warning Alasan Blokir jika ada
             if (s.alasanBlokir != null && s.alasanBlokir!.isNotEmpty) ...[
@@ -586,11 +598,13 @@ class _MetricItem extends StatelessWidget {
 
 class _DeviceHero extends StatelessWidget {
   final bool online;
+  final bool iotActive;
   final String device;
   final String info;
 
   const _DeviceHero({
     required this.online,
+    required this.iotActive,
     required this.device,
     required this.info,
   });
@@ -649,7 +663,7 @@ class _DeviceHero extends StatelessWidget {
                     ],
                   ),
                 ),
-                StatusPill(label: online ? 'ONLINE' : 'OFFLINE'),
+                StatusPill(label: iotActive ? 'AKTIF' : (online ? 'IDLE' : 'OFFLINE')),
               ],
             ),
             const SizedBox(height: 20),
@@ -659,7 +673,7 @@ class _DeviceHero extends StatelessWidget {
               children: [
                 _HeroChip(
                   icon: Icons.sensors_rounded,
-                  label: online ? 'Sensor Aktif' : 'Tidak Ada Data',
+                  label: iotActive ? 'Sensor Aktif' : 'IoT Tidak Aktif',
                 ),
                 _HeroChip(
                   icon: Icons.sync_rounded,

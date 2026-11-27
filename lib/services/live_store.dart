@@ -60,7 +60,13 @@ class LiveStore extends ChangeNotifier {
       v is num ? v.toStringAsFixed(v % 1 == 0 ? 0 : 1) : '–';
 
   bool get online => status != null && error == null;
-  String get updatedLabel => !online ? 'Server tidak terjangkau' : 'Update ${_dec['last_updated'] ?? '-'}';
+  /// IoT aktif = API server bisa dihubungi DAN data dalam 10 menit terakhir.
+  bool get iotActive => online && (status?['iot_active'] == true);
+  String get updatedLabel {
+    if (!online) return 'Server tidak terjangkau';
+    if (!iotActive) return 'IoT Tidak Aktif – data lama disembunyikan';
+    return 'Update ${_dec['last_updated'] ?? '-'}';
+  }
   String get device => (status?['device'] ?? 'cabai_01').toString();
   String? get photoUrl => status?['photo_url'] as String?;
 
@@ -81,6 +87,15 @@ class LiveStore extends ChangeNotifier {
   String get _level => (tingkatDosis ?? '').toLowerCase();
 
   List<SensorData> get sensors {
+    // Jika IoT tidak aktif, tampilkan semua nilai sebagai "–" agar tidak menyesatkan.
+    if (!iotActive) {
+      return [
+        SensorData(title: 'Suhu', value: '–', unit: '°C', icon: Icons.thermostat_rounded, color: Colors.orange),
+        SensorData(title: 'Kelembapan Udara', value: '–', unit: '%', icon: Icons.water_drop_rounded, color: Colors.blue),
+        SensorData(title: 'Kelembapan Tanah', value: '–', unit: '%', icon: Icons.grass_rounded, color: AppColors.accent),
+        SensorData(title: 'Status Pompa', value: '–', icon: Icons.water_rounded, color: Colors.grey),
+      ];
+    }
     final soilOk = _sens['soil_valid'] == true;
     return [
       SensorData(
@@ -113,8 +128,10 @@ class LiveStore extends ChangeNotifier {
     ];
   }
 
-  String get sensorSummary =>
-      'Suhu ${fmt(_sens['temperature'])}°C · udara ${fmt(_sens['humidity'])}% · tanah ${fmt(_sens['soil_moisture'])}%';
+  String get sensorSummary {
+    if (!iotActive) return 'IoT tidak aktif – data lama disembunyikan';
+    return 'Suhu ${fmt(_sens['temperature'])}°C · udara ${fmt(_sens['humidity'])}% · tanah ${fmt(_sens['soil_moisture'])}%';
+  }
 
   String get plantSummary => cnnLabel == null
       ? 'Menunggu hasil analisis'
